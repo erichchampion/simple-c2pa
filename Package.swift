@@ -16,8 +16,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "SimpleC2PAFramework",
-             url: "https://gitlab.com/api/v4/projects/51891540/packages/generic/simple_c2pa/0.0.15/SimpleC2PA.xcframework.zip",
-             checksum: "fcda5fa536ea5eafce5d545932c4622ae036e2ac43a808b512e611e1695faa10"
+             url: "https://gitlab.com/api/v4/projects/51891540/packages/generic/simple_c2pa/0.0.17b1/SimpleC2PA.xcframework.zip",
+             checksum: "e18bf2d51fbc276345224f544fb5779e3a1142fb68d23c94de39555c28d6db90"
         ),
         .target(
             name: "SimpleC2PA",
