@@ -1,0 +1,35 @@
+[package]
+name = "simple-c2pa"
+version = "0.0.16"
+edition = "2021"
+
+[dependencies]
+c2pa = { version = "0.48.0", features = [
+  "file_io",
+  "add_thumbnails",
+  "v1_api",
+] }
+openssl = { version = "0.10.71", features = ["vendored"] }
+log = "0.4.26"
+ring = "0.17.14"
+serde = "1.0.219"
+serde_json = "1.0.140"
+tempfile = "=3.15.0"
+thiserror = "2.0.12"
+uniffi = { version = "0.29.1", features = ["build", "cli"] }
+mime_guess = "2.0.5"
+
+[profile.release]
+strip = true
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[lib]
+name = "simple_c2pa"
+crate-type = ["lib", "staticlib", "cdylib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"

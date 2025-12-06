@@ -1,0 +1,58 @@
+stages:
+  - build
+  - upload
+  - release
+
+build_apple:
+  only:
+    - main
+    - develop
+    - tags
+  tags:
+    - proofmode-macos
+  stage: build
+  script:
+    - cargo make apple-build
+  artifacts:
+    paths:
+      - ./out/apple/
+
+upload_apple:
+  only:
+    - tags
+  stage: upload
+  image: curlimages/curl:latest
+  script:
+    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file ./out/apple/SimpleC2PA.swift "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/simple_c2pa/${CI_COMMIT_TAG}/SimpleC2PA.swift"'
+    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file ./out/apple/SimpleC2PA.xcframework.zip "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/simple_c2pa/${CI_COMMIT_TAG}/SimpleC2PA.xcframework.zip"'
+
+publish_apple:
+  only:
+    - tags
+  stage: release
+  image: swift:jammy
+  before_script:
+    - apt-get update && apt-get install -y git
+    - git config --global user.email "${GITLAB_USER_EMAIL}"
+    - git config --global user.name "${GITLAB_USER_NAME}"
+    - git remote set-url --push origin "https://${GITLAB_ACCESS_USERNAME}:${GITLAB_ACCESS_TOKEN}@gitlab.com/guardianproject/proofmode/simple-c2pa.git"
+  script:
+    - git pull origin main
+    - git checkout main
+    - cp out/apple/SimpleC2PA.swift apple/src/SimpleC2PA/
+    - FRAMEWORK_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/simple_c2pa/${CI_COMMIT_TAG}/SimpleC2PA.xcframework.zip"
+    - echo "Calculating checksum..."
+    - CHECKSUM=$(swift package compute-checksum ./out/apple/SimpleC2PA.xcframework.zip)
+    - echo "Updating Package.swift..."
+    - echo $FRAMEWORK_URL
+    - echo $CHECKSUM
+    - 'sed -i "s|url: \".*\"|url: \"${FRAMEWORK_URL}\"|g" Package.swift'
+    - 'sed -i "s|checksum: \".*\"|checksum: \"${CHECKSUM}\"|g" Package.swift'
+    - git add Package.swift
+    - git add apple/src/SimpleC2PA/SimpleC2PA.swift
+    - git commit -m "Update Swift files"
+    - git push origin main
+    - git push --delete origin $CI_COMMIT_TAG
+    - git tag -d $CI_COMMIT_TAG
+    - git tag $CI_COMMIT_TAG
+    - git push origin $CI_COMMIT_TAG

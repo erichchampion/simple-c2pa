@@ -1,0 +1,12 @@
+stages:
+  - triggers
+
+trigger_apple:
+  stage: triggers
+  trigger:
+    include: "apple/.gitlab-ci.yml"
+
+trigger_android:
+  stage: triggers
+  trigger:
+    include: "android/.gitlab-ci.yml"
